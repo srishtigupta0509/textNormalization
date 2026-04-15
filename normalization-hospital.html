@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Normalization Hospital 🏥</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-start: #5B21B6;
+    --bg-end: #7C3AED;
+    --bg-deep: #3B0764;
+    --card-bg: rgba(255,255,255,0.07);
+    --card-border: rgba(255,255,255,0.15);
+    --white: #FFFFFF;
+    --white-soft: rgba(255,255,255,0.85);
+    --white-dim: rgba(255,255,255,0.5);
+    --accent-glow: #C4B5FD;
+    --green: #10B981;
+    --red: #EF4444;
+    --yellow: #F59E0B;
+    --font-display: 'Fredoka One', cursive;
+    --font-body: 'Nunito', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --radius: 20px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.3);
+    --shadow-lg: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 50%, #6D28D9 100%);
+    min-height: 100vh;
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(196,181,253,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(124,58,237,0.2) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle 3s infinite ease-in-out alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: 0.1; transform: scale(0.8); }
+    to   { opacity: 0.6; transform: scale(1.2); }
+  }
+
+  /* SCREEN SYSTEM */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ===== INTRO ===== */
+  #intro {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 20px; text-align: center;
+  }
+  #intro.active { display: flex; }
+
+  .hospital-logo {
+    font-size: 80px; margin-bottom: 10px;
+    animation: pulse-logo 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(196,181,253,0.6));
+  }
+  @keyframes pulse-logo {
+    0%,100% { transform: scale(1); }
+    50%      { transform: scale(1.08); }
+  }
+
+  .intro-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px,8vw,72px);
+    text-shadow: 0 0 30px rgba(196,181,253,0.8), 0 4px 0 rgba(0,0,0,0.3);
+    letter-spacing: 2px; margin-bottom: 8px; line-height: 1.1;
+  }
+  .intro-sub {
+    font-size: clamp(14px,3vw,20px); color: var(--accent-glow);
+    font-weight: 700; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 28px;
+  }
+  .intro-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 32px 36px;
+    max-width: 620px; width: 100%;
+    backdrop-filter: blur(10px); box-shadow: var(--shadow-lg); margin-bottom: 32px;
+  }
+  .intro-card h2 { font-family: var(--font-display); font-size: 22px; margin-bottom: 16px; color: var(--accent-glow); }
+  .intro-card p  { font-size: 15px; line-height: 1.7; color: var(--white-soft); margin-bottom: 14px; }
+
+  .treatments-preview { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+  .treatment-badge {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.08); border-radius: 12px;
+    padding: 10px 14px; font-size: 14px; font-weight: 600;
+  }
+  .treatment-badge .icon { font-size: 18px; }
+
+  .intro-meta {
+    display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center;
+  }
+  .meta-chip {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50px; padding: 8px 18px; font-size: 14px; font-weight: 700;
+    color: var(--accent-glow);
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, #C4B5FD, #8B5CF6);
+    border: none; border-radius: 50px; color: #3B0764;
+    font-family: var(--font-display); font-size: 22px;
+    padding: 16px 52px; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(139,92,246,0.6);
+    transition: all 0.2s; letter-spacing: 1px;
+  }
+  .btn-start:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 30px rgba(139,92,246,0.8); }
+  .btn-start:active { transform: scale(0.97); }
+
+  /* ===== GAME ===== */
+  #game { min-height: 100vh; padding: 20px 16px 40px; max-width: 800px; margin: 0 auto; }
+  #game.active { display: block; }
+
+  .progress-wrap {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+    scroll-margin-top: 20px;
+  }
+  .progress-label {
+    font-family: var(--font-display); font-size: 16px;
+    white-space: nowrap; color: var(--accent-glow);
+  }
+  .progress-bar {
+    flex: 1; height: 10px; background: rgba(255,255,255,0.15);
+    border-radius: 10px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 10px;
+    background: linear-gradient(90deg, #C4B5FD, #8B5CF6);
+    transition: width 0.5s ease;
+  }
+  .score-bubble {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 50px; padding: 6px 16px;
+    font-family: var(--font-display); font-size: 16px;
+    color: var(--accent-glow); white-space: nowrap;
+  }
+
+  /* Patient File */
+  .patient-file {
+    border-radius: var(--radius); padding: 22px 24px; margin-bottom: 18px;
+    position: relative; overflow: hidden; box-shadow: var(--shadow);
+  }
+  .patient-file::before {
+    content: ''; position: absolute; top: 0; right: 0;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(255,255,255,0.08); transform: translate(30%,-30%);
+  }
+  .patient-file.sentiment { background: linear-gradient(135deg, #EA580C, #F97316); }
+  .patient-file.ner       { background: linear-gradient(135deg, #DC2626, #EF4444); }
+  .patient-file.tts       { background: linear-gradient(135deg, #7C3AED, #A855F7); }
+  .patient-file.spam      { background: linear-gradient(135deg, #B45309, #EAB308); color: #1C1917; }
+  .patient-file.mt        { background: linear-gradient(135deg, #0F766E, #14B8A6); }
+  .patient-file.chatbot   { background: linear-gradient(135deg, #0369A1, #0EA5E9); }
+  .patient-file.lm        { background: linear-gradient(135deg, #7E22CE, #C026D3); }
+  .patient-file.summary   { background: linear-gradient(135deg, #92400E, #D97706); }
+
+  .file-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .file-tag {
+    font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0.8; background: rgba(0,0,0,0.15); padding: 3px 10px; border-radius: 20px;
+  }
+  .file-round { font-family: var(--font-display); font-size: 13px; opacity: 0.7; }
+  .file-task  { font-family: var(--font-display); font-size: clamp(20px,4vw,28px); margin-bottom: 4px; }
+  .file-desc  { font-size: 13px; opacity: 0.85; font-weight: 600; }
+
+  /* Input Box */
+  .input-box {
+    background: rgba(255,255,255,0.05); border: 1.5px solid var(--card-border);
+    border-radius: var(--radius); padding: 20px 22px; margin-bottom: 18px;
+    backdrop-filter: blur(6px);
+  }
+  .input-box-label {
+    font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--white-dim); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+  }
+  .messy-text {
+    font-family: var(--font-mono); font-size: clamp(13px,2.5vw,16px); line-height: 1.7;
+    background: rgba(0,0,0,0.25); border-radius: 12px; padding: 14px 16px;
+    word-break: break-word; color: #fff;
+  }
+  .messy-text .caps  { color: #FCD34D; font-weight: 700; }
+  .messy-text .punct { color: #F87171; }
+  .messy-text .num   { color: #34D399; font-weight: 700; }
+
+  /* Treatment Panel */
+  .treatment-panel {
+    background: rgba(255,255,255,0.06); border: 1.5px solid var(--card-border);
+    border-radius: var(--radius); padding: 20px 22px; margin-bottom: 20px;
+    backdrop-filter: blur(6px);
+  }
+  .treatment-panel h3 {
+    font-family: var(--font-display); font-size: 17px; margin-bottom: 14px;
+    color: var(--accent-glow); display: flex; align-items: center; gap: 8px;
+  }
+  .treatment-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .treatment-item { position: relative; }
+  .treatment-item input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .treatment-label {
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 14px 18px; cursor: pointer;
+    transition: all 0.2s; user-select: none; -webkit-user-select: none;
+  }
+  .treatment-label:hover {
+    background: rgba(255,255,255,0.12); border-color: rgba(196,181,253,0.4);
+    transform: translateX(3px);
+  }
+  .treatment-item input:checked + .treatment-label {
+    background: rgba(139,92,246,0.3); border-color: #C4B5FD;
+    box-shadow: 0 0 0 1px rgba(196,181,253,0.3);
+  }
+  .check-box {
+    width: 28px; height: 28px; border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.2s; font-size: 16px;
+  }
+  .treatment-item input:checked + .treatment-label .check-box {
+    background: #8B5CF6; border-color: #C4B5FD;
+  }
+  .treatment-item input:checked + .treatment-label .check-box::after {
+    content: '✓'; color: white; font-weight: 900; font-size: 16px;
+  }
+  .treatment-text { flex: 1; }
+  .treatment-name { font-weight: 700; font-size: 15px; color: var(--white); }
+  .treatment-hint { font-size: 12px; color: var(--white-dim); margin-top: 2px; }
+  .treatment-emoji { font-size: 20px; flex-shrink: 0; }
+
+  .treatment-item.result-correct .treatment-label { background: rgba(16,185,129,0.2); border-color: var(--green); }
+  .treatment-item.result-wrong   .treatment-label { background: rgba(239,68,68,0.2); border-color: var(--red); }
+  .treatment-item.result-neutral .treatment-label { opacity: 0.6; }
+
+  .result-badge {
+    font-size: 20px; flex-shrink: 0;
+    animation: pop-in 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes pop-in {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+
+  /* Submit / Next */
+  .btn-submit {
+    width: 100%; background: linear-gradient(135deg, #8B5CF6, #C4B5FD);
+    border: none; border-radius: 14px; color: #3B0764;
+    font-family: var(--font-display); font-size: 20px; padding: 16px;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(139,92,246,0.5);
+    transition: all 0.2s; letter-spacing: 1px;
+  }
+  .btn-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(139,92,246,0.7); }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Results Panel */
+  .results-panel {
+    display: none;
+    background: rgba(255,255,255,0.05); border: 1.5px solid var(--card-border);
+    border-radius: var(--radius); padding: 22px; margin-top: 16px;
+    backdrop-filter: blur(6px);
+    animation: slide-up 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .results-panel.visible { display: block; }
+
+  @keyframes slide-up {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  .results-score-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .results-score-big { font-family: var(--font-display); font-size: 48px; color: var(--accent-glow); line-height: 1; }
+  .results-score-label { font-size: 13px; color: var(--white-dim); font-weight: 600; }
+  .results-score-label span { display: block; font-size: 22px; color: white; font-weight: 800; margin-top: 2px; }
+
+  .explanation-title { font-family: var(--font-display); font-size: 16px; color: var(--accent-glow); margin-bottom: 10px; }
+  .explanation-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .exp-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: rgba(255,255,255,0.05); border-radius: 10px;
+    padding: 10px 12px; font-size: 13px; line-height: 1.5;
+  }
+  .exp-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .exp-text { color: var(--white-soft); }
+  .exp-text strong { color: white; }
+
+  .clean-output-box { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+  .clean-output-label { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--green); margin-bottom: 6px; }
+  .clean-output-text  { font-family: var(--font-mono); font-size: 14px; color: #A7F3D0; line-height: 1.6; }
+
+  .btn-next {
+    width: 100%; background: linear-gradient(135deg, #10B981, #34D399);
+    border: none; border-radius: 14px; color: #064E3B;
+    font-family: var(--font-display); font-size: 20px; padding: 16px;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(16,185,129,0.4);
+    transition: all 0.2s;
+  }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(16,185,129,0.6); }
+
+  /* ===== FINAL ===== */
+  #final { min-height: 100vh; padding: 40px 20px; max-width: 860px; margin: 0 auto; }
+  #final.active { display: block; }
+
+  .final-header { text-align: center; margin-bottom: 36px; }
+  .final-trophy { font-size: 80px; margin-bottom: 10px; animation: bounce-trophy 1s ease-in-out infinite alternate; }
+  @keyframes bounce-trophy {
+    from { transform: translateY(0) rotate(-5deg); }
+    to   { transform: translateY(-10px) rotate(5deg); }
+  }
+  .final-title { font-family: var(--font-display); font-size: clamp(32px,6vw,52px); text-shadow: 0 0 30px rgba(196,181,253,0.6); margin-bottom: 6px; }
+  .final-grade { font-size: clamp(14px,2.5vw,18px); color: var(--accent-glow); font-weight: 700; margin-bottom: 16px; }
+
+  .score-display {
+    display: inline-flex; align-items: baseline; gap: 4px;
+    background: rgba(196,181,253,0.15); border: 2px solid rgba(196,181,253,0.4);
+    border-radius: 20px; padding: 12px 32px; margin-bottom: 24px;
+  }
+  .score-big { font-family: var(--font-display); font-size: 56px; color: var(--accent-glow); line-height: 1; }
+  .score-max { font-family: var(--font-display); font-size: 24px; color: var(--white-dim); }
+  .score-label { font-size: 13px; color: var(--white-dim); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; display: block; margin-top: 4px; }
+
+  .summary-section { margin-bottom: 32px; }
+  .summary-title { font-family: var(--font-display); font-size: 22px; color: var(--accent-glow); margin-bottom: 16px; text-align: center; }
+  .summary-cards { display: flex; flex-direction: column; gap: 14px; }
+
+  .summary-card {
+    background: rgba(255,255,255,0.06); border: 1.5px solid var(--card-border);
+    border-radius: 16px; padding: 16px 18px; backdrop-filter: blur(6px);
+    display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start;
+  }
+  .summary-round-badge {
+    background: rgba(0,0,0,0.2); border-radius: 10px; width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 16px; flex-shrink: 0;
+  }
+  .summary-task  { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+  .summary-input { font-family: var(--font-mono); font-size: 11px; color: var(--white-dim); margin-bottom: 5px; word-break: break-word; }
+  .summary-treatments { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+  .summary-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+    background: rgba(196,181,253,0.2); border: 1px solid rgba(196,181,253,0.3);
+    color: var(--accent-glow);
+  }
+  .summary-exp { font-size: 12px; color: var(--white-dim); line-height: 1.5; font-style: italic; }
+  .summary-score-col { text-align: right; flex-shrink: 0; }
+  .summary-score-val { font-family: var(--font-display); font-size: 24px; color: var(--accent-glow); }
+  .summary-score-max { font-size: 11px; color: var(--white-dim); }
+
+  .keep-learning {
+    background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(196,181,253,0.1));
+    border: 1.5px solid rgba(196,181,253,0.3); border-radius: var(--radius);
+    padding: 28px 32px; text-align: center; margin-bottom: 28px;
+  }
+  .keep-learning h2 { font-family: var(--font-display); font-size: 26px; margin-bottom: 12px; }
+  .keep-learning p  { font-size: 15px; color: var(--white-soft); line-height: 1.7; max-width: 500px; margin: 0 auto 16px; }
+
+  .concepts-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 10px; margin-top: 16px; }
+  .concept-card { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 600; color: var(--white-soft); }
+  .concept-card .concept-icon { font-size: 22px; margin-bottom: 6px; }
+
+  .btn-replay {
+    display: block; width: 100%; max-width: 300px; margin: 0 auto;
+    background: linear-gradient(135deg, #C4B5FD, #8B5CF6);
+    border: none; border-radius: 50px; color: #3B0764;
+    font-family: var(--font-display); font-size: 20px;
+    padding: 16px 40px; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(139,92,246,0.5); transition: all 0.2s;
+  }
+  .btn-replay:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 30px rgba(139,92,246,0.8); }
+
+  /* Animations */
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in { animation: fade-in 0.5s ease forwards; }
+
+  .score-flash {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-family: var(--font-display); font-size: 64px;
+    pointer-events: none; z-index: 999;
+    animation: score-pop 1.2s ease forwards;
+    text-shadow: 0 0 30px currentColor;
+  }
+  .score-flash.positive { color: #34D399; }
+  .score-flash.negative { color: #F87171; }
+  @keyframes score-pop {
+    0%   { opacity: 0; transform: translate(-50%,-50%) scale(0.3); }
+    30%  { opacity: 1; transform: translate(-50%,-50%) scale(1.2); }
+    70%  { opacity: 1; transform: translate(-50%,-80%)  scale(1); }
+    100% { opacity: 0; transform: translate(-50%,-120%) scale(0.8); }
+  }
+
+  @media (max-width: 480px) {
+    .summary-card { grid-template-columns: 1fr auto; }
+    .summary-round-badge { display: none; }
+    .intro-card { padding: 24px 20px; }
+    .treatment-label { padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<!-- ===== INTRO ===== -->
+<div id="intro" class="screen active">
+  <div class="hospital-logo">🏥</div>
+  <h1 class="intro-title">Normalization<br>Hospital</h1>
+  <p class="intro-sub">NLP Text Treatment Game</p>
+
+  <div class="intro-meta">
+    <span class="meta-chip">📋 20 Questions</span>
+    <span class="meta-chip">🎲 8 Random Each Game</span>
+    <span class="meta-chip">⭐ Max 80 Points</span>
+  </div>
+
+  <div class="intro-card">
+    <h2>🤖 Welcome, Robot Doctor!</h2>
+    <p>Sick text is arriving as patients. Your job? Prescribe the <strong>exact right</strong> normalization treatments — based on what the text will be used for.</p>
+    <p>Over-treating is just as bad as under-treating! You earn <strong>+2</strong> for each correct decision and lose <strong>-1</strong> for each wrong one.</p>
+    <div class="treatments-preview">
+      <div class="treatment-badge"><span class="icon">🔡</span> Lowercase Everything</div>
+      <div class="treatment-badge"><span class="icon">✂️</span> Remove Punctuation &amp; Special Chars</div>
+      <div class="treatment-badge"><span class="icon">🚫</span> Remove Numbers Entirely</div>
+      <div class="treatment-badge"><span class="icon">🏷️</span> Replace Numbers with &lt;NUM&gt; token</div>
+      <div class="treatment-badge"><span class="icon">🗣️</span> Write Numbers as Words</div>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startGame()">Start Game 🩺</button>
+</div>
+
+<!-- ===== GAME ===== -->
+<div id="game" class="screen">
+  <div class="progress-wrap" id="progress-wrap">
+    <span class="progress-label">Round <span id="round-num">1</span>/8</span>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:12.5%"></div></div>
+    <div class="score-bubble">⭐ <span id="total-score">0</span>/80</div>
+  </div>
+
+  <div class="patient-file" id="patient-file">
+    <div class="file-header">
+      <span class="file-tag">Patient File</span>
+      <span class="file-round" id="file-round-label">Round 1 of 8</span>
+    </div>
+    <div class="file-task" id="file-task">Task Name</div>
+    <div class="file-desc" id="file-desc">Task description</div>
+  </div>
+
+  <div class="input-box">
+    <div class="input-box-label">🤒 Sick Input Text</div>
+    <div class="messy-text" id="messy-text-display"></div>
+  </div>
+
+  <div class="treatment-panel">
+    <h3>💊 Prescribe Treatments</h3>
+    <div class="treatment-list" id="treatment-list"></div>
+  </div>
+
+  <button class="btn-submit" id="btn-submit" onclick="submitRound()">Submit Diagnosis 🔬</button>
+
+  <div class="results-panel" id="results-panel">
+    <div class="results-score-row">
+      <div class="results-score-big" id="round-score-display">+8</div>
+      <div>
+        <div class="results-score-label">Round Score<span id="round-score-label">8 / 10</span></div>
+      </div>
+    </div>
+    <div class="explanation-title">📋 Doctor's Notes</div>
+    <div class="explanation-items" id="explanation-items"></div>
+    <div class="clean-output-box">
+      <div class="clean-output-label">✅ Expected Clean Output</div>
+      <div class="clean-output-text" id="clean-output-text"></div>
+    </div>
+    <button class="btn-next" id="btn-next" onclick="nextRound()">Next Patient →</button>
+  </div>
+</div>
+
+<!-- ===== FINAL ===== -->
+<div id="final" class="screen">
+  <div class="final-header">
+    <div class="final-trophy" id="final-trophy">🏆</div>
+    <div class="final-title">Treatment Complete!</div>
+    <div class="final-grade" id="final-grade">Excellent work, Doctor!</div>
+    <div class="score-display">
+      <div>
+        <div class="score-big" id="final-score">0</div>
+        <span class="score-max">/ 80</span>
+        <span class="score-label">total points</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-section">
+    <div class="summary-title">📊 Round Summary</div>
+    <div class="summary-cards" id="summary-cards"></div>
+  </div>
+
+  <div class="keep-learning">
+    <h2>🚀 Keep Learning!</h2>
+    <p>Text normalization is a foundational step in NLP pipelines. The right treatment depends entirely on your downstream task — there's no universal "best" approach!</p>
+    <div class="concepts-grid">
+      <div class="concept-card"><div class="concept-icon">🔤</div>Tokenization</div>
+      <div class="concept-card"><div class="concept-icon">🌿</div>Stemming &amp; Lemmatization</div>
+      <div class="concept-card"><div class="concept-icon">🗑️</div>Stop Word Removal</div>
+      <div class="concept-card"><div class="concept-icon">📦</div>Word Embeddings</div>
+      <div class="concept-card"><div class="concept-icon">🧠</div>Named Entities</div>
+      <div class="concept-card"><div class="concept-icon">🔍</div>TF-IDF &amp; BM25</div>
+    </div>
+  </div>
+
+  <button class="btn-replay" onclick="replayGame()">Play Again! 🔄</button>
+</div>
+
+<script>
+/* =============================================
+   TREATMENTS
+   ============================================= */
+const TREATMENTS = [
+  { name: "Lowercase Everything",               hint: "Convert all text to lowercase",               emoji: "🔡" },
+  { name: "Remove Punctuation & Special Chars", hint: "Strip ! ? @ # $ % . , and other symbols",      emoji: "✂️" },
+  { name: "Remove Numbers Entirely",            hint: "Delete all numeric characters completely",      emoji: "🚫" },
+  { name: "Replace Numbers with <NUM>",         hint: "Substitute numbers with a placeholder token",  emoji: "🏷️" },
+  { name: "Write Numbers as Words",             hint: "Convert 15 → fifteen, 9:30 → nine thirty",    emoji: "🗣️" }
+];
+
+/* =============================================
+   ALL 20 QUESTIONS
+   ============================================= */
+const ALL_QUESTIONS = [
+
+  /* ── SENTIMENT ANALYSIS (3) ── */
+  {
+    task: "Sentiment Analysis", taskClass: "sentiment",
+    taskDesc: "Classify if the text has positive, negative, or neutral emotion.",
+    inputRaw:    'AMAZING movie!!! Totally loved it 100%. Watch it NOW!!!',
+    inputStyled: `<span class="caps">AMAZING</span> movie<span class="punct">!!!</span> Totally loved it <span class="num">100</span><span class="punct">%.</span> Watch it <span class="caps">NOW</span><span class="punct">!!!</span>`,
+    correct: [0,1,2],
+    cleanOutput: "amazing movie totally loved it watch it now",
+    summary: "Sentiment needs clean core words — numbers and punctuation add no emotional signal.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — "AMAZING" and "NOW" in caps would be counted differently from their lowercase forms. Normalizing ensures consistent matching.` },
+      { t:1, ok:true,  r:`Remove punctuation — "!!!" and "%" carry no emotional signal for a sentiment model.` },
+      { t:2, ok:true,  r:`Remove numbers — "100" in "100%" adds no emotional meaning here.` },
+      { t:3, ok:false, r:`Replace with &lt;NUM&gt; is overkill — for sentiment, a number token doesn't help classify emotion.` },
+      { t:4, ok:false, r:`Write as words — "one hundred" is irrelevant for sentiment; TTS conversion is unnecessary here.` }
+    ]
+  },
+  {
+    task: "Sentiment Analysis", taskClass: "sentiment",
+    taskDesc: "Classify if the text has positive, negative, or neutral emotion.",
+    inputRaw:    'This product is terrible!! 0/10 would NOT recommend. Never buying again.',
+    inputStyled: `This product is terrible<span class="punct">!!</span> <span class="num">0</span><span class="punct">/</span><span class="num">10</span> would <span class="caps">NOT</span> recommend<span class="punct">.</span> Never buying again<span class="punct">.</span>`,
+    correct: [0,1,2],
+    cleanOutput: "this product is terrible would not recommend never buying again",
+    summary: "\"NOT\" in caps and \"0/10\" are noise — clean words carry the sentiment.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — "NOT" in caps is the same word; normalizing prevents double-counting.` },
+      { t:1, ok:true,  r:`Remove punctuation — "!!", "/", "." don't carry emotional signal for the model.` },
+      { t:2, ok:true,  r:`Remove numbers — "0" and "10" in "0/10" add no sentiment value as raw numbers.` },
+      { t:3, ok:false, r:`Replace with &lt;NUM&gt; is unnecessary — a &lt;NUM&gt; token doesn't help detect negative sentiment.` },
+      { t:4, ok:false, r:`Write as words — "zero" and "ten" still don't add emotional signal.` }
+    ]
+  },
+  {
+    task: "Sentiment Analysis", taskClass: "sentiment",
+    taskDesc: "Classify if the text has positive, negative, or neutral emotion.",
+    inputRaw:    'Just saw the new Batman!! 10/10 — BEST film of the year!!!',
+    inputStyled: `Just saw the new Batman<span class="punct">!!</span> <span class="num">10</span><span class="punct">/</span><span class="num">10</span> — <span class="caps">BEST</span> film of the year<span class="punct">!!!</span>`,
+    correct: [0,1,2],
+    cleanOutput: "just saw the new batman best film of the year",
+    summary: "Words like 'best' carry sentiment — numbers and punctuation are noise.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — "BEST" should match "best" in training vocabulary.` },
+      { t:1, ok:true,  r:`Remove punctuation — "!!", "—", "/" add no emotional signal.` },
+      { t:2, ok:true,  r:`Remove numbers — "10/10" as a rating is meaningful to humans but irrelevant as raw digits for a word-based sentiment model.` },
+      { t:3, ok:false, r:`Replace with &lt;NUM&gt; is overkill for sentiment — keeping a token placeholder doesn't help classify emotion.` },
+      { t:4, ok:false, r:`Write as words — "ten" still isn't an emotional word that helps the model.` }
+    ]
+  },
+
+  /* ── NAMED ENTITY RECOGNITION (3) ── */
+  {
+    task: "Named Entity Recognition (NER)", taskClass: "ner",
+    taskDesc: "Identify person names, organizations, locations, and dates in text.",
+    inputRaw:    'Elon Musk founded SpaceX in 2002 in California.',
+    inputStyled: `<span class="caps">Elon Musk</span> founded <span class="caps">SpaceX</span> in <span class="num">2002</span> in <span class="caps">California</span><span class="punct">.</span>`,
+    correct: [3],
+    cleanOutput: "Elon Musk founded SpaceX in <NUM> in California.",
+    summary: "NER depends on capitalization to detect proper nouns — it's the most important signal!",
+    explanations: [
+      { t:0, ok:false, r:`Do NOT lowercase — "elon musk" vs "Elon Musk" destroys the capitalization signal NER models rely on to detect names and places.` },
+      { t:1, ok:false, r:`Do NOT remove punctuation — the period marks sentence boundaries, helping the model understand context.` },
+      { t:2, ok:false, r:`Do NOT remove numbers — 2002 is a date entity. Removing it means the model can't detect temporal entities.` },
+      { t:3, ok:true,  r:`Replace with &lt;NUM&gt; is acceptable — it normalizes the number while preserving that a numeric entity exists here.` },
+      { t:4, ok:false, r:`Writing as words is irrelevant — "two thousand and two" would only confuse most NER models.` }
+    ]
+  },
+  {
+    task: "Named Entity Recognition (NER)", taskClass: "ner",
+    taskDesc: "Identify person names, organizations, locations, and dates in text.",
+    inputRaw:    'Queen Elizabeth II visited Canada on July 1st, 1970.',
+    inputStyled: `<span class="caps">Queen Elizabeth II</span> visited <span class="caps">Canada</span> on <span class="caps">July</span> <span class="num">1st</span><span class="punct">,</span> <span class="num">1970</span><span class="punct">.</span>`,
+    correct: [3],
+    cleanOutput: "Queen Elizabeth II visited Canada on July <NUM>st, <NUM>.",
+    summary: "Person names, countries, and dates all need capitalization preserved for NER.",
+    explanations: [
+      { t:0, ok:false, r:`Do NOT lowercase — "Queen Elizabeth II" and "Canada" rely on capital letters to be detected as named entities.` },
+      { t:1, ok:false, r:`Do NOT remove punctuation — commas and periods mark structure the NER model uses for boundary detection.` },
+      { t:2, ok:false, r:`Do NOT remove numbers — "1st" and "1970" are parts of the date entity the model needs to tag.` },
+      { t:3, ok:true,  r:`Replace with &lt;NUM&gt; normalizes ordinals and years while preserving that a numeric entity exists here.` },
+      { t:4, ok:false, r:`Writing numbers as words makes date detection harder — NER models aren't trained on "July first, nineteen seventy".` }
+    ]
+  },
+  {
+    task: "Named Entity Recognition (NER)", taskClass: "ner",
+    taskDesc: "Identify person names, organizations, locations, and dates in text.",
+    inputRaw:    'Microsoft CEO Satya Nadella announced a $69 billion deal.',
+    inputStyled: `<span class="caps">Microsoft</span> CEO <span class="caps">Satya Nadella</span> announced a <span class="punct">$</span><span class="num">69</span> billion deal<span class="punct">.</span>`,
+    correct: [3],
+    cleanOutput: "Microsoft CEO Satya Nadella announced a $<NUM> billion deal.",
+    summary: "Proper nouns are the heart of NER — protecting capitalization is essential.",
+    explanations: [
+      { t:0, ok:false, r:`Lowercasing destroys "Microsoft" and "Satya Nadella" — the model needs caps to recognize them as named entities.` },
+      { t:1, ok:false, r:`Removing "$" and "." removes context clues that help the model understand entity types (monetary vs. other).` },
+      { t:2, ok:false, r:`"69" is part of a monetary entity — removing it loses the figure entirely.` },
+      { t:3, ok:true,  r:`Replace with &lt;NUM&gt; preserves the fact that a number entity exists, helping NER tag it as a monetary value.` },
+      { t:4, ok:false, r:`Writing "sixty nine" is not how NER models are trained to recognize monetary entities.` }
+    ]
+  },
+
+  /* ── TEXT-TO-SPEECH (3) ── */
+  {
+    task: "Voice Assistant / Text-to-Speech (TTS)", taskClass: "tts",
+    taskDesc: "Convert text to natural spoken audio that a person can understand.",
+    inputRaw:    'Your appointment is on 15th March at 9:30 AM.',
+    inputStyled: `Your appointment is on <span class="num">15th</span> <span class="caps">March</span> at <span class="num">9</span><span class="punct">:</span><span class="num">30</span> <span class="caps">AM</span><span class="punct">.</span>`,
+    correct: [0,1,4],
+    cleanOutput: "your appointment is on fifteenth march at nine thirty am",
+    summary: "TTS must produce speakable text — numbers become words, symbols disappear.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — TTS engines handle lowercase consistently and it reduces ambiguity for abbreviations.` },
+      { t:1, ok:true,  r:`Remove punctuation — colons and periods cannot be spoken; the engine handles prosody naturally.` },
+      { t:2, ok:false, r:`Do NOT remove numbers — without "15" and "9:30" the TTS has nothing to say for the date and time!` },
+      { t:3, ok:false, r:`Do NOT replace with &lt;NUM&gt; — a TTS engine literally cannot pronounce the token "&lt;NUM&gt;".` },
+      { t:4, ok:true,  r:`Write as words — "15th" → "fifteenth", "9:30" → "nine thirty". This is what TTS needs for natural speech.` }
+    ]
+  },
+  {
+    task: "Voice Assistant / Text-to-Speech (TTS)", taskClass: "tts",
+    taskDesc: "Convert text to natural spoken audio that a person can understand.",
+    inputRaw:    'Set the timer for 5 minutes and 30 seconds.',
+    inputStyled: `Set the timer for <span class="num">5</span> minutes and <span class="num">30</span> seconds<span class="punct">.</span>`,
+    correct: [0,1,4],
+    cleanOutput: "set the timer for five minutes and thirty seconds",
+    summary: "TTS needs numbers spoken aloud — 5 and 30 must become 'five' and 'thirty'.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase is standard preprocessing for TTS pipelines.` },
+      { t:1, ok:true,  r:`Remove punctuation — the period cannot be spoken by a TTS engine.` },
+      { t:2, ok:false, r:`Do NOT remove numbers — "5 minutes" and "30 seconds" must be spoken! Removing them leaves empty gaps.` },
+      { t:3, ok:false, r:`Do NOT replace with &lt;NUM&gt; — the voice assistant cannot say "&lt;NUM&gt; minutes" to the user.` },
+      { t:4, ok:true,  r:`Write as words — "5" → "five", "30" → "thirty". This is the correct TTS preprocessing step.` }
+    ]
+  },
+  {
+    task: "Voice Assistant / Text-to-Speech (TTS)", taskClass: "tts",
+    taskDesc: "Convert text to natural spoken audio that a person can understand.",
+    inputRaw:    'Your total is $45.99. Thank you for shopping at Store #7.',
+    inputStyled: `Your total is <span class="punct">$</span><span class="num">45</span><span class="punct">.</span><span class="num">99</span><span class="punct">.</span> Thank you for shopping at Store <span class="punct">#</span><span class="num">7</span><span class="punct">.</span>`,
+    correct: [0,1,4],
+    cleanOutput: "your total is forty five dollars and ninety nine cents thank you for shopping at store seven",
+    summary: "Every number must be spoken — $45.99 becomes 'forty five ninety nine'.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase for consistent TTS output.` },
+      { t:1, ok:true,  r:`Remove "$", "#", "." — these symbols cannot be spoken; the numbers are converted to words separately.` },
+      { t:2, ok:false, r:`Do NOT remove numbers — the total amount and store number must be spoken by the assistant.` },
+      { t:3, ok:false, r:`Do NOT use &lt;NUM&gt; — "your total is &lt;NUM&gt;" is meaningless audio output.` },
+      { t:4, ok:true,  r:`Write as words — "45.99" → "forty five ninety nine", "7" → "seven". Essential for natural speech.` }
+    ]
+  },
+
+  /* ── SPAM DETECTION (3) ── */
+  {
+    task: "Spam Detection", taskClass: "spam",
+    taskDesc: "Classify whether an email or message is spam or legitimate.",
+    inputRaw:    'WIN NOW!!! Click HERE for your FREE prize$$$ Expires in 24 hours!!!',
+    inputStyled: `<span class="caps">WIN NOW</span><span class="punct">!!!</span> Click <span class="caps">HERE</span> for your <span class="caps">FREE</span> prize<span class="punct">$$$</span> Expires in <span class="num">24</span> hours<span class="punct">!!!</span>`,
+    correct: [0,1,2],
+    cleanOutput: "win now click here for your free prize expires in hours",
+    summary: "Spam detection cares about word patterns — 'free', 'win', 'click' are the signals.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — "WIN", "FREE", and "HERE" should match lowercase spam keywords in the model.` },
+      { t:1, ok:true,  r:`Remove punctuation — "!!!", "$$$" are noise; the words themselves are the spam signals.` },
+      { t:2, ok:true,  r:`Remove numbers — "24" isn't a spam signal; word patterns like 'free' and 'win' are what matter.` },
+      { t:3, ok:false, r:`Replace with &lt;NUM&gt; is unnecessary — spam detection doesn't benefit from keeping a number placeholder here.` },
+      { t:4, ok:false, r:`Write as words — "twenty four hours" still adds no value for spam keyword detection.` }
+    ]
+  },
+  {
+    task: "Spam Detection", taskClass: "spam",
+    taskDesc: "Classify whether a message is spam based on word patterns.",
+    inputRaw:    "CONGRATULATIONS!!! You've WON a $5000 vacation!!! Claim in 24hrs!!!",
+    inputStyled: `<span class="caps">CONGRATULATIONS</span><span class="punct">!!!</span> You've <span class="caps">WON</span> a <span class="punct">$</span><span class="num">5000</span> vacation<span class="punct">!!!</span> Claim in <span class="num">24</span>hrs<span class="punct">!!!</span>`,
+    correct: [0,1,2],
+    cleanOutput: "congratulations youve won a vacation claim in hrs",
+    summary: "The spam signals are words like 'won', 'congratulations', 'claim' — not the numbers.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — "CONGRATULATIONS" and "WON" need to match lowercase spam keywords.` },
+      { t:1, ok:true,  r:`Remove punctuation — "!!!" and "$" are just noise around the spam words.` },
+      { t:2, ok:true,  r:`Remove numbers — "5000" and "24" are noise; 'won', 'claim', 'vacation' are the real spam triggers.` },
+      { t:3, ok:false, r:`Replace with &lt;NUM&gt; is unnecessary — no spam detector needs a number placeholder here.` },
+      { t:4, ok:false, r:`Writing numbers as words adds irrelevant tokens that don't help detect spam patterns.` }
+    ]
+  },
+  {
+    task: "Spam Detection", taskClass: "spam",
+    taskDesc: "Classify whether a message is spam based on word patterns.",
+    inputRaw:    'LIMITED TIME!!! BUY 1 GET 1 FREE on ALL items!!! Shop NOW!!!',
+    inputStyled: `<span class="caps">LIMITED TIME</span><span class="punct">!!!</span> <span class="caps">BUY</span> <span class="num">1</span> <span class="caps">GET</span> <span class="num">1</span> <span class="caps">FREE</span> on <span class="caps">ALL</span> items<span class="punct">!!!</span> Shop <span class="caps">NOW</span><span class="punct">!!!</span>`,
+    correct: [0,1,2],
+    cleanOutput: "limited time buy get free on all items shop now",
+    summary: "Word frequency patterns like 'free', 'limited', 'buy' flag spam — numbers are noise.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — all-caps words like "FREE" and "BUY" need to normalize to their lowercase forms for matching.` },
+      { t:1, ok:true,  r:`Remove punctuation — "!!!" is stylistic noise; the classifier works on word content.` },
+      { t:2, ok:true,  r:`Remove numbers — the "1" in "buy 1 get 1" isn't a spam signal on its own; the surrounding words are.` },
+      { t:3, ok:false, r:`Replace with &lt;NUM&gt; — keeping a placeholder for "1" doesn't improve spam word detection.` },
+      { t:4, ok:false, r:`Write as words — "one" still adds no value as a spam keyword.` }
+    ]
+  },
+
+  /* ── MACHINE TRANSLATION (2) ── */
+  {
+    task: "Machine Translation (NMT)", taskClass: "mt",
+    taskDesc: "Translate text from one language to another using a neural model.",
+    inputRaw:    'The Louvre museum attracts 9 million visitors every year.',
+    inputStyled: `The <span class="caps">Louvre</span> museum attracts <span class="num">9</span> million visitors every year<span class="punct">.</span>`,
+    correct: [3],
+    cleanOutput: "The Louvre museum attracts <NUM> million visitors every year.",
+    summary: "NMT models need capitalization and punctuation — only normalize numbers.",
+    explanations: [
+      { t:0, ok:false, r:`Do NOT lowercase — "Louvre" is a proper noun that needs to be recognized and possibly transliterated correctly.` },
+      { t:1, ok:false, r:`Do NOT remove punctuation — sentence structure is essential for translation quality.` },
+      { t:2, ok:false, r:`Do NOT remove numbers — "9 million" is factual content that must appear in the translation.` },
+      { t:3, ok:true,  r:`Replace with &lt;NUM&gt; is useful for NMT — it treats numbers as language-neutral tokens that the model can copy directly to the output.` },
+      { t:4, ok:false, r:`Writing numbers as words complicates NMT — "nine million" in English may not align with the number format in the target language.` }
+    ]
+  },
+  {
+    task: "Machine Translation (NMT)", taskClass: "mt",
+    taskDesc: "Translate text from one language to another using a neural model.",
+    inputRaw:    'Pablo Picasso painted Guernica in 1937 during the Spanish Civil War.',
+    inputStyled: `<span class="caps">Pablo Picasso</span> painted <span class="caps">Guernica</span> in <span class="num">1937</span> during the <span class="caps">Spanish Civil War</span><span class="punct">.</span>`,
+    correct: [3],
+    cleanOutput: "Pablo Picasso painted Guernica in <NUM> during the Spanish Civil War.",
+    summary: "Proper nouns and punctuation must be preserved — only normalize the year.",
+    explanations: [
+      { t:0, ok:false, r:`Lowercasing destroys "Pablo Picasso", "Guernica", "Spanish Civil War" — critical for correct translation of proper nouns.` },
+      { t:1, ok:false, r:`Removing punctuation disrupts the sentence structure that the translation model relies on.` },
+      { t:2, ok:false, r:`Removing "1937" loses historical context that must appear in the translated sentence.` },
+      { t:3, ok:true,  r:`Replace with &lt;NUM&gt; works well for NMT — years like 1937 are typically copied unchanged to the target language.` },
+      { t:4, ok:false, r:`"Nineteen thirty seven" in English doesn't map cleanly to how other languages express years.` }
+    ]
+  },
+
+  /* ── FAQ CHATBOT / SEARCH (2) ── */
+  {
+    task: "FAQ Chatbot / Search", taskClass: "chatbot",
+    taskDesc: "Match user query to the best FAQ answer using keyword search.",
+    inputRaw:    'How do I reset my password for account #54321?',
+    inputStyled: `How do I reset my password for account <span class="punct">#</span><span class="num">54321</span><span class="punct">?</span>`,
+    correct: [0,1,2],
+    cleanOutput: "how do i reset my password for account",
+    summary: "FAQ matching needs keywords — the specific account number doesn't help find the right answer.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — ensures "How" matches "how" in the FAQ keyword index.` },
+      { t:1, ok:true,  r:`Remove punctuation — "#" and "?" are noise when matching FAQ keywords.` },
+      { t:2, ok:true,  r:`Remove numbers — account #54321 is a unique identifier, not useful for matching a generic FAQ about password resets.` },
+      { t:3, ok:false, r:`Replace with &lt;NUM&gt; — keeping "&lt;NUM&gt;" doesn't help match FAQ answers; the keyword "password" does the work.` },
+      { t:4, ok:false, r:`Writing "54321" as words is irrelevant for FAQ search matching.` }
+    ]
+  },
+  {
+    task: "FAQ Chatbot / Search", taskClass: "chatbot",
+    taskDesc: "Match user query to the best FAQ answer using keyword search.",
+    inputRaw:    'What are the best restaurants open after 10 PM near me?',
+    inputStyled: `What are the best restaurants open after <span class="num">10</span> <span class="caps">PM</span> near me<span class="punct">?</span>`,
+    correct: [0,1],
+    cleanOutput: "what are the best restaurants open after 10 pm near me",
+    summary: "For search, '10 PM' is a meaningful filter — keep numbers but clean up punctuation.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — normalizes "PM" and "What" for consistent search indexing.` },
+      { t:1, ok:true,  r:`Remove punctuation — "?" at the end is noise for keyword matching.` },
+      { t:2, ok:false, r:`Do NOT remove numbers — "10 PM" is a key search filter. Removing it loses the time constraint the user is asking about.` },
+      { t:3, ok:false, r:`Replace with &lt;NUM&gt; — "after &lt;NUM&gt; PM" loses the actual time value which is a useful search filter.` },
+      { t:4, ok:false, r:`Write as words — converting is unnecessary overhead; "10" as a digit works fine for keyword search.` }
+    ]
+  },
+
+  /* ── LANGUAGE MODELING (2) ── */
+  {
+    task: "Language Modeling / Autocomplete", taskClass: "lm",
+    taskDesc: "Train a model to predict the next word in a text sequence.",
+    inputRaw:    'The president gave a speech on March 15th, 2023.',
+    inputStyled: `The president gave a speech on <span class="caps">March</span> <span class="num">15th</span><span class="punct">,</span> <span class="num">2023</span><span class="punct">.</span>`,
+    correct: [0,3],
+    cleanOutput: "the president gave a speech on march <NUM>th, <NUM>.",
+    summary: "Language models need lowercase + number normalization but keep sentence structure.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — reduces vocabulary size, helping the model generalize across capitalization variants.` },
+      { t:1, ok:false, r:`Do NOT remove punctuation — commas and periods are important tokens for language models to learn sentence structure.` },
+      { t:2, ok:false, r:`Do NOT remove numbers entirely — this creates gaps in the sequence that the model can't learn from.` },
+      { t:3, ok:true,  r:`Replace with &lt;NUM&gt; — normalizes rare number tokens into one generic type, helping the model generalize date patterns.` },
+      { t:4, ok:false, r:`Writing numbers as words creates inconsistent representations — "fifteenth" and "fifteen" are different tokens with different contexts.` }
+    ]
+  },
+  {
+    task: "Language Modeling / Autocomplete", taskClass: "lm",
+    taskDesc: "Train a model to predict the next word in a text sequence.",
+    inputRaw:    'She ordered a coffee at 8:30 AM from Starbucks.',
+    inputStyled: `She ordered a coffee at <span class="num">8</span><span class="punct">:</span><span class="num">30</span> <span class="caps">AM</span> from <span class="caps">Starbucks</span><span class="punct">.</span>`,
+    correct: [0,3],
+    cleanOutput: "she ordered a coffee at <NUM>:<NUM> am from starbucks.",
+    summary: "Lowercase + &lt;NUM&gt; tokens help the model generalize without losing sentence structure.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — "AM" and "Starbucks" become standard tokens in a normalized vocabulary.` },
+      { t:1, ok:false, r:`Do NOT remove punctuation — the colon in "8:30" and the period are important patterns for the model to learn.` },
+      { t:2, ok:false, r:`Do NOT remove numbers — removing "8" and "30" creates a sequence gap the model can't fill.` },
+      { t:3, ok:true,  r:`Replace with &lt;NUM&gt; — normalizes "8" and "30" into generic number tokens so the model learns the time pattern, not just these specific values.` },
+      { t:4, ok:false, r:`Writing "eight" and "thirty" as words is inconsistent with natural text and worsens model training quality.` }
+    ]
+  },
+
+  /* ── TEXT SUMMARIZATION (2) ── */
+  {
+    task: "Text Summarization", taskClass: "summary",
+    taskDesc: "Automatically generate a short summary preserving key facts.",
+    inputRaw:    'Tesla reported $25.2 billion in revenue for Q3 2023, up 9% from last year!',
+    inputStyled: `<span class="caps">Tesla</span> reported <span class="punct">$</span><span class="num">25.2</span> billion in revenue for <span class="caps">Q3</span> <span class="num">2023</span><span class="punct">,</span> up <span class="num">9</span><span class="punct">%</span> from last year<span class="punct">!</span>`,
+    correct: [0,1],
+    cleanOutput: "tesla reported 25.2 billion in revenue for q3 2023 up 9 from last year",
+    summary: "Summarization preserves key facts — numbers like $25.2B and 9% are crucial.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — helps the summarization model treat "Tesla" and "tesla" as the same entity across documents.` },
+      { t:1, ok:true,  r:`Remove punctuation — "$", "%", "!" and "," are formatting noise; the key facts are in the words and numbers.` },
+      { t:2, ok:false, r:`Do NOT remove numbers — "25.2 billion", "2023", and "9%" are key facts that MUST appear in a good summary.` },
+      { t:3, ok:false, r:`Replace with &lt;NUM&gt; — a summary saying "up &lt;NUM&gt;% from last year" is useless; the actual percentage matters.` },
+      { t:4, ok:false, r:`Write as words — "twenty five point two billion" is awkward and unnecessary for text summarization.` }
+    ]
+  },
+  {
+    task: "Text Summarization", taskClass: "summary",
+    taskDesc: "Automatically generate a short summary preserving key facts.",
+    inputRaw:    'World War II ended in 1945 with over 70 million casualties worldwide.',
+    inputStyled: `<span class="caps">World War II</span> ended in <span class="num">1945</span> with over <span class="num">70</span> million casualties worldwide<span class="punct">.</span>`,
+    correct: [0,1],
+    cleanOutput: "world war ii ended in 1945 with over 70 million casualties worldwide",
+    summary: "Key dates and figures like 1945 and 70 million must be preserved in summaries.",
+    explanations: [
+      { t:0, ok:true,  r:`Lowercase — normalizes "World War II" for consistent vocabulary processing.` },
+      { t:1, ok:true,  r:`Remove punctuation — the period is just formatting, not informational content.` },
+      { t:2, ok:false, r:`Do NOT remove numbers — "1945" and "70 million" are critical historical facts that any summary must include.` },
+      { t:3, ok:false, r:`Replace with &lt;NUM&gt; — "ended in &lt;NUM&gt; with over &lt;NUM&gt; million casualties" is meaningless as a summary.` },
+      { t:4, ok:false, r:`Write as words — "nineteen forty five" and "seventy" are unnecessary conversions for a text summarizer.` }
+    ]
+  }
+
+]; // end ALL_QUESTIONS (20 total)
+
+/* =============================================
+   GAME STATE
+   ============================================= */
+const GAME_SIZE = 8;
+let selectedQuestions = [];
+let currentRound = 0;
+let totalScore   = 0;
+let roundScores  = [];
+let roundSelections = [];
+
+/* =============================================
+   STARS
+   ============================================= */
+(function createStars() {
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 3 + 1;
+    s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    c.appendChild(s);
+  }
+})();
+
+/* =============================================
+   SCREEN HELPERS
+   ============================================= */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function scrollToTop() {
+  // Scroll to the top of the progress wrap, not the entire page
+  const wrap = document.getElementById('progress-wrap');
+  if (wrap) {
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+/* =============================================
+   SHUFFLE & PICK
+   ============================================= */
+function pickQuestions() {
+  const pool = [...ALL_QUESTIONS];
+  // Fisher-Yates shuffle
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, GAME_SIZE);
+}
+
+/* =============================================
+   START / REPLAY
+   ============================================= */
+function startGame() {
+  selectedQuestions = pickQuestions();
+  currentRound      = 0;
+  totalScore        = 0;
+  roundScores       = [];
+  roundSelections   = [];
+  loadRound(0);
+  showScreen('game');
+}
+
+function replayGame() { startGame(); }
+
+/* =============================================
+   LOAD ROUND
+   ============================================= */
+function loadRound(index) {
+  const q = selectedQuestions[index];
+
+  // Progress
+  document.getElementById('round-num').textContent     = index + 1;
+  document.getElementById('progress-fill').style.width = ((index + 1) / GAME_SIZE * 100) + '%';
+  document.getElementById('total-score').textContent   = totalScore;
+
+  // Patient file
+  const fileCard = document.getElementById('patient-file');
+  fileCard.className = 'patient-file ' + q.taskClass;
+  document.getElementById('file-round-label').textContent = `Round ${index + 1} of ${GAME_SIZE}`;
+  document.getElementById('file-task').textContent        = q.task;
+  document.getElementById('file-desc').textContent        = q.taskDesc;
+
+  // Messy text
+  document.getElementById('messy-text-display').innerHTML = q.inputStyled;
+
+  // Checkboxes
+  const list = document.getElementById('treatment-list');
+  list.innerHTML = '';
+  TREATMENTS.forEach((t, i) => {
+    const item = document.createElement('div');
+    item.className = 'treatment-item animate-in';
+    item.id        = `treatment-item-${i}`;
+    item.style.animationDelay = (i * 0.07) + 's';
+    item.innerHTML = `
+      <input type="checkbox" id="t${i}" name="treatment" value="${i}">
+      <label class="treatment-label" for="t${i}">
+        <div class="check-box"></div>
+        <span class="treatment-emoji">${t.emoji}</span>
+        <div class="treatment-text">
+          <div class="treatment-name">${t.name}</div>
+          <div class="treatment-hint">${t.hint}</div>
+        </div>
+      </label>`;
+    list.appendChild(item);
+  });
+
+  // Reset UI
+  document.getElementById('btn-submit').disabled = false;
+  document.getElementById('results-panel').classList.remove('visible');
+  document.querySelectorAll('#treatment-list input').forEach(cb => { cb.disabled = false; });
+}
+
+/* =============================================
+   SUBMIT
+   ============================================= */
+function submitRound() {
+  const q = selectedQuestions[currentRound];
+
+  // Gather selections
+  const selected = [];
+  document.querySelectorAll('#treatment-list input:checked').forEach(cb => selected.push(+cb.value));
+  roundSelections.push(selected);
+
+  // Score
+  let roundScore = 0;
+  const results  = TREATMENTS.map((_, i) => {
+    const wasSelected      = selected.includes(i);
+    const shouldBeSelected = q.correct.includes(i);
+    const isCorrect        = wasSelected === shouldBeSelected;
+    roundScore += isCorrect ? 2 : -1;
+    return { index: i, wasSelected, shouldBeSelected, isCorrect };
+  });
+
+  roundScores.push(roundScore);
+  totalScore += roundScore;
+  document.getElementById('total-score').textContent = totalScore;
+
+  // Disable checkboxes
+  document.querySelectorAll('#treatment-list input').forEach(cb => { cb.disabled = true; });
+  document.getElementById('btn-submit').disabled = true;
+
+  // Annotate treatment items
+  results.forEach(r => {
+    const item  = document.getElementById(`treatment-item-${r.index}`);
+    const label = item.querySelector('.treatment-label');
+    item.classList.add(r.isCorrect ? 'result-correct' : 'result-wrong');
+    const badge = document.createElement('span');
+    badge.className = 'result-badge';
+    badge.textContent = r.isCorrect ? '✅' : '❌';
+    label.appendChild(badge);
+  });
+
+  // Explanations
+  const expContainer = document.getElementById('explanation-items');
+  expContainer.innerHTML = '';
+  q.explanations.forEach(exp => {
+    const r    = results[exp.t];
+    const item = document.createElement('div');
+    item.className = 'exp-item';
+    item.innerHTML = `
+      <span class="exp-icon">${r.isCorrect ? '✅' : '❌'}</span>
+      <div class="exp-text"><strong>${TREATMENTS[exp.t].name}:</strong> ${exp.r}</div>`;
+    expContainer.appendChild(item);
+  });
+
+  // Clean output
+  document.getElementById('clean-output-text').textContent = q.cleanOutput;
+
+  // Round score
+  const scoreEl = document.getElementById('round-score-display');
+  scoreEl.textContent = (roundScore >= 0 ? '+' : '') + roundScore;
+  scoreEl.style.color = roundScore >= 6 ? '#34D399' : roundScore >= 2 ? '#FCD34D' : '#F87171';
+  document.getElementById('round-score-label').textContent = `${roundScore} / 10`;
+
+  // Next button label
+  document.getElementById('btn-next').textContent =
+    currentRound === GAME_SIZE - 1 ? 'See Final Results 🏆' : 'Next Patient →';
+
+  // Show results
+  document.getElementById('results-panel').classList.add('visible');
+
+  // Flash score
+  flashScore(roundScore);
+
+  // Scroll to results panel — stay in place, don't jump to top
+  setTimeout(() => {
+    document.getElementById('results-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 200);
+}
+
+function flashScore(score) {
+  const el = document.createElement('div');
+  el.className  = 'score-flash ' + (score >= 0 ? 'positive' : 'negative');
+  el.textContent = (score >= 0 ? '+' : '') + score;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+/* =============================================
+   NEXT ROUND  — scroll to progress bar, not page top
+   ============================================= */
+function nextRound() {
+  currentRound++;
+  if (currentRound >= GAME_SIZE) {
+    showFinalScreen();
+    return;
+  }
+  loadRound(currentRound);
+  // Scroll to progress wrap at top of game area (not page top)
+  setTimeout(scrollToTop, 80);
+}
+
+/* =============================================
+   FINAL SCREEN
+   ============================================= */
+function showFinalScreen() {
+  document.getElementById('final-score').textContent = totalScore;
+
+  const maxScore = GAME_SIZE * 10;
+  const pct      = totalScore / maxScore;
+
+  let grade, trophy;
+  if      (pct >= 0.9)  { grade = "🌟 Perfect Doctor! Outstanding diagnosis!"; trophy = "🏆"; }
+  else if (pct >= 0.75) { grade = "⭐ Excellent work, Doctor! Almost perfect!"; trophy = "🥇"; }
+  else if (pct >= 0.55) { grade = "👍 Good job! You understand the core concepts."; trophy = "🥈"; }
+  else if (pct >= 0.35) { grade = "📚 Keep studying — review the Doctor's Notes!"; trophy = "🥉"; }
+  else                  { grade = "🔄 Try again — NLP normalization takes practice!"; trophy = "💊"; }
+
+  document.getElementById('final-grade').textContent = grade;
+  document.getElementById('final-trophy').textContent = trophy;
+  document.getElementById('final-score').textContent  = totalScore;
+
+  // Update max in DOM
+  document.querySelector('.score-max').textContent = `/ ${maxScore}`;
+
+  // Summary cards
+  const container = document.getElementById('summary-cards');
+  container.innerHTML = '';
+  const colorMap = {
+    sentiment:'#F97316', ner:'#EF4444', tts:'#A855F7', spam:'#EAB308',
+    mt:'#14B8A6', chatbot:'#0EA5E9', lm:'#C026D3', summary:'#D97706'
+  };
+
+  selectedQuestions.forEach((q, i) => {
+    const color        = colorMap[q.taskClass] || '#8B5CF6';
+    const correctNames = q.correct.map(idx => TREATMENTS[idx].name);
+    const card         = document.createElement('div');
+    card.className     = 'summary-card animate-in';
+    card.style.animationDelay = (i * 0.07) + 's';
+    const sc = roundScores[i];
+    card.innerHTML = `
+      <div class="summary-round-badge" style="background:${color}22;color:${color}">R${i+1}</div>
+      <div>
+        <div class="summary-task" style="color:${color}">${q.task}</div>
+        <div class="summary-input">"${q.inputRaw}"</div>
+        <div class="summary-treatments">${correctNames.map(n=>`<span class="summary-tag">${n}</span>`).join('')}</div>
+        <div class="summary-exp">${q.summary}</div>
+      </div>
+      <div class="summary-score-col">
+        <div class="summary-score-val" style="color:${sc>=6?'#34D399':sc>=2?'#FCD34D':'#F87171'}">${sc>=0?'+':''}${sc}</div>
+        <div class="summary-score-max">/ 10</div>
+      </div>`;
+    container.appendChild(card);
+  });
+
+  showScreen('final');
+}
+</script>
+</body>
+</html>
